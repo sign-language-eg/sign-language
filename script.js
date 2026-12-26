@@ -103,3 +103,37 @@ document.getElementById("loginBtn").addEventListener("click", function () {
 
 const savedUser = localStorage.getItem("signUser");
 if (savedUser) loginLink.textContent = "👋 " + savedUser;
+let webcam = null;
+let webcamOn = false;
+const webcamBtn = document.getElementById("webcamBtn");
+
+webcamBtn.addEventListener("click", async () => {
+  if (webcamOn) {
+    webcam.stop();
+    webcamOn = false;
+    webcamBtn.textContent = "📷 تشغيل الكاميرا";
+    document.getElementById("webcam-container").innerHTML = "";
+    document.getElementById("webcam-result").textContent = "";
+    return;
+  }
+  webcamBtn.textContent = "جاري التشغيل...";
+  await loadModel();
+  webcam = new tmImage.Webcam(300, 300, true);
+  await webcam.setup();
+  await webcam.play();
+  webcamOn = true;
+  webcamBtn.textContent = "⏹ إيقاف الكاميرا";
+  document.getElementById("webcam-container").appendChild(webcam.canvas);
+  loopWebcam();
+});
+
+async function loopWebcam() {
+  if (!webcamOn) return;
+  webcam.update();
+  const prediction = await model.predict(webcam.canvas);
+  prediction.sort((a, b) => b.probability - a.probability);
+  const top = prediction[0];
+  document.getElementById("webcam-result").textContent =
+    top.className + " - " + Math.round(top.probability * 100) + "%";
+  requestAnimationFrame(loopWebcam);
+}
