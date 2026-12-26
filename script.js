@@ -1,6 +1,5 @@
 // ===== مترجم الإشارات - Teachable Machine =====
-const MODEL_URL = "https://teachablemachine.withgoogle.com/models/VtyvKi3VJ/";
-
+const MODEL_URL = "./";
 const imageInput = document.getElementById("imageInput");
 const preview = document.getElementById("preview");
 const analyzeBtn = document.getElementById("analyzeBtn");
